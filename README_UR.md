@@ -1,73 +1,152 @@
-# ہنرمند پاکستان — Flutter Android App
+# ہنرمند پاکستان — مکمل Flutter پروجیکٹ
 
-اردو (RTL) انٹرفیس کے ساتھ کاریگروں کی ڈائریکٹری، رجسٹریشن، بکنگ اور ایڈمن پینل۔
+یہ ایک مکمل ابتدائی/قابلِ توسیع Flutter ایپ پروجیکٹ ہے۔ اس میں دو رنگ استعمال کیے گئے ہیں:
 
-## اس پیکج میں کیا بہتر کیا گیا ہے؟
+- فیروزی سبز: `#176B68`
+- سفید: `#FFFFFF`
 
-- GitHub Actions workflow شامل کیا گیا ہے جو Android platform files خود generate کرتا ہے۔
-- Flutter dependencies install، formatting check، static analysis اور release APK build خودکار ہیں۔
-- APK کو GitHub Actions کے Artifacts میں محفوظ کیا جاتا ہے۔
-- `.gitignore` کو Flutter، Dart، Android/Gradle اور IDE فائلوں کے مطابق مرتب کیا گیا ہے۔
-- `main.dart` سے غیر استعمال شدہ imports ہٹائے گئے اور موجودہ Flutter Material API کے مطابق `CardThemeData` استعمال کیا گیا ہے۔
+## شامل فیچرز
 
-## GitHub سے APK بنانے کا طریقہ
+1. اردو اور RTL انٹرفیس۔
+2. منظور شدہ کاریگروں کی فہرست۔
+3. نام، ہنر، شہر، ضلع اور صوبے سے تلاش۔
+4. ہنر کیٹیگری فلٹر۔
+5. کاریگر رجسٹریشن؛ نئی رجسٹریشن پہلے `pending` حالت میں جاتی ہے۔
+6. کاریگر کی تفصیل اور کام کی درخواست (booking)۔
+7. ایڈمن لاگ اِن بذریعہ Firebase Authentication۔
+8. اسی ایپ کے اندر ایڈمن پینل۔
+9. کاریگر منظور، مسترد، معطل، بحال یا حذف کرنے کی سہولت۔
+10. ہنر/کیٹیگری شامل، نام تبدیل، فعال/غیر فعال یا حذف کرنے کی سہولت۔
+11. صارفین کی بھیجی ہوئی کام کی درخواستیں دیکھنے اور ان کی حالت بدلنے کی سہولت۔
+12. Firestore کے لیے ابتدائی سکیورٹی رولز۔
 
-1. اس فولڈر کے تمام مواد کو اپنے GitHub repository کی root میں upload کریں۔
-2. GitHub میں **Actions** کھولیں۔
-3. **Build Android APK** workflow منتخب کریں۔
-4. **Run workflow** دبائیں، یا `main` / `master` branch پر push کریں۔
-5. کامیاب build کے بعد workflow run کھولیں اور **Artifacts** سے `hunarmand-pakistan-release-apk` ڈاؤن لوڈ کریں۔
+## اہم وضاحت
 
-Workflow Android project files خود بناتا ہے، کیونکہ اصل ZIP میں Android platform scaffold شامل نہیں تھا۔
+یہ سورس کوڈ پروجیکٹ ہے، پہلے سے تیار شدہ APK نہیں۔ اس کو آپ کے Firebase پروجیکٹ سے جوڑنا ضروری ہے۔ اس پیکج کو یہاں Android/Flutter SDK کے ساتھ build اور حقیقی Firebase پر test نہیں کیا گیا؛ اس لیے اسے فوراً Play Store پر شائع کرنے کے لیے تیار قرار نہیں دیا جا رہا۔ اشاعت سے پہلے build، rules، privacy policy، abuse protection اور مکمل testing ضروری ہے۔
 
-## Firebase لازمی سیٹنگ
+## 1) ضروری چیزیں
 
-ایپ Firebase استعمال کرتی ہے۔ APK compile ہو سکتی ہے، لیکن Firebase سے رابطے کے لیے اپنا Firebase project configure کرنا ضروری ہے:
+- Flutter SDK اور Android SDK والا کمپیوٹر، یا GitHub Actions کے ذریعے build۔
+- Google اکاؤنٹ۔
+- Firebase Console میں نیا Firebase project۔
+- Android application ID آپ اپنی مرضی سے مقرر کریں، مثال: `pk.hunarmand.app`۔
 
-1. Firebase Console میں project بنائیں۔
-2. Android app register کریں۔ Package/application ID یہ رکھیں:
-   `pk.hunarmand.hunarmand_pakistan`
-3. Firebase Authentication میں Email/Password فعال کریں۔
-4. Cloud Firestore بنائیں۔
-5. Firebase Console سے `google-services.json` ڈاؤن لوڈ کریں اور اسے `android/app/google-services.json` میں رکھیں۔
-6. Android Gradle configuration میں Google Services plugin فعال کریں، یا FlutterFire CLI استعمال کرکے configuration مکمل کریں۔
-7. `firebase/firestore.rules` کے قواعد Firestore Rules میں publish کریں۔
-8. `firebase/starter_categories.json` کی categories کو Firestore کے `categories` collection میں شامل کریں۔
+## 2) Firebase بنائیں
 
-**اہم:** اس ZIP میں کسی Firebase project کی credentials یا `google-services.json` شامل نہیں۔ اپنی credentials عوامی GitHub repository میں commit نہ کریں۔ Firebase configuration کے بغیر ایپ build تو ہو سکتی ہے مگر Firebase initialization/runtime پر کام نہیں کرے گی۔
+1. https://console.firebase.google.com کھولیں۔
+2. Add project دبائیں اور نام `Hunarmand Pakistan` رکھیں۔
+3. Android app شامل کریں۔
+4. Android package name وہی دیں جو آپ Flutter project میں استعمال کریں گے۔
+5. Firebase Authentication میں Email/Password فعال کریں۔
+6. Firestore Database بنائیں۔
+7. `firebase/firestore.rules` کی rules کو Firestore Rules میں paste کرکے Publish کریں۔
 
-## مقامی build
+## 3) FlutterFire configuration
 
-Flutter SDK اور Android SDK والے کمپیوٹر پر:
+پروجیکٹ کے فولڈر میں terminal کھول کر چلائیں:
 
 ```bash
-flutter create --platforms=android --org pk.hunarmand --project-name hunarmand_pakistan .
 flutter pub get
-dart format lib
+dart pub global activate flutterfire_cli
+flutterfire configure
+```
+
+اپنا Firebase project منتخب کریں اور Android platform منتخب کریں۔ اس سے `lib/firebase_options.dart` بنے گی۔ پھر `lib/main.dart` میں:
+
+```dart
+await Firebase.initializeApp();
+```
+
+کو FlutterFire CLI کے بنائے ہوئے options کے ساتھ initialize کریں:
+
+```dart
+await Firebase.initializeApp(
+  options: DefaultFirebaseOptions.currentPlatform,
+);
+```
+
+اور `main.dart` کے اوپر یہ import شامل کریں:
+
+```dart
+import 'firebase_options.dart';
+```
+
+## 4) ایڈمن اکاؤنٹ بنائیں
+
+1. Firebase Console > Authentication > Users میں ایڈمن کے لیے Email/Password user بنائیں۔
+2. اس user کا UID کاپی کریں۔
+3. Firestore Database میں `admins` نام کا collection بنائیں۔
+4. Document ID بالکل وہی UID رکھیں۔
+5. اس document میں یہ field شامل کریں:
+
+```json
+{
+  "active": true
+}
+```
+
+اب یہی ای میل اور پاس ورڈ ایپ کے Admin Login میں استعمال ہوں گے۔ عام صارف کو admins collection میں write کی اجازت نہیں ہے۔
+
+## 5) ابتدائی ہنر شامل کریں
+
+Firestore میں `categories` collection بنائیں اور `starter_categories.json` میں دی گئی ہر category کو الگ document کے طور پر شامل کریں۔ ہر document میں `name` اور `active: true` ہوں۔
+
+## 6) چلائیں اور APK بنائیں
+
+```bash
+flutter pub get
 flutter analyze
+flutter run
+```
+
+APK:
+
+```bash
 flutter build apk --release
 ```
 
-APK کا راستہ:
+APK عموماً یہاں بنے گی:
 
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
+`build/app/outputs/flutter-apk/app-release.apk`
 
-## ایڈمن اکاؤنٹ
+## 7) اہم ڈیٹا اسٹرکچر
 
-1. Firebase Authentication میں Email/Password user بنائیں۔
-2. اس user کا UID کاپی کریں۔
-3. Firestore میں `admins` collection کے اندر اسی UID کے نام سے document بنائیں۔
-4. document میں `active: true` field رکھیں۔
+### workers
+- name, phone, whatsapp
+- province, district, city
+- skill, experience, fee, description
+- status: pending / approved / rejected / suspended
+- verified: true / false
+- createdAt, updatedAt
 
-## Firestore collections
+### categories
+- name
+- active
+- createdAt
 
-- `workers`: کاریگروں کے پروفائل اور منظوری کی حالت
-- `categories`: ہنر کی فہرست
-- `bookings`: صارفین کی کام کی درخواستیں
-- `admins`: مجاز ایڈمن اکاؤنٹس
+### bookings
+- workerId, workerName
+- customerName, customerPhone
+- address, note
+- status: new / contacted / completed / cancelled
+- createdAt
 
-## حفاظتی نوٹ
+### admins
+- document ID = Firebase Auth UID
+- active = true
 
-یہ سورس کوڈ ہے، پہلے سے تیار APK نہیں۔ Production میں استعمال سے پہلے Firestore rules کی مکمل جانچ، Firebase App Check، abuse/rate limiting، input validation، privacy policy اور حقیقی Android device testing ضروری ہے۔ موجودہ rules کو اپنے استعمال کے مطابق security review کے بغیر production-ready نہ سمجھیں۔
+## 8) ابھی شامل نہ کیے گئے اگلے درجے کے فیچرز
+
+- موبائل OTP / فون نمبر کی تصدیق۔
+- پروفائل تصویر اور کام کی تصاویر اپ لوڈ کرنے کے لیے Firebase Storage۔
+- اصل کال اور WhatsApp بٹن۔
+- نقشے اور GPS کے ذریعے قریبی کاریگر۔
+- ریٹنگ، تبصرے اور شکایات۔
+- متعدد ایڈمن رولز اور audit log۔
+- مکمل production-grade anti-spam، rate limiting اور data validation۔
+
+ان فیچرز کے لیے اضافی development اور security review درکار ہے۔
+
+## 9) سکیورٹی نوٹ
+
+Firestore rules بنیادی سطح کی حفاظت فراہم کرتے ہیں، لیکن عوامی رجسٹریشن/booking کو production میں کھولنے سے پہلے App Check، abuse controls، سخت field validation، rate limiting اور privacy policy نافذ کریں۔ عوامی فارم میں کسی صارف کو دوسرے صارف کا حساس ڈیٹا پڑھنے کی اجازت نہ دیں۔
