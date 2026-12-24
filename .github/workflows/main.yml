@@ -1,1 +1,56 @@
 
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Find Flutter project
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "PROJECT_DIR=." >> $GITHUB_ENV
+          elif [ -f Hunarmand_Pakistan/pubspec.yaml ]; then
+            echo "PROJECT_DIR=Hunarmand_Pakistan" >> $GITHUB_ENV
+          else
+            echo "pubspec.yaml not found"
+            exit 1
+          fi
+
+      - name: Generate Android files
+        run: |
+          cd "$PROJECT_DIR"
+          flutter create --platforms=android --org pk.hunarmand --project-name hunarmand_pakistan .
+
+      - name: Install packages
+        run: |
+          cd "$PROJECT_DIR"
+          flutter pub get
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hunarmand-Pakistan-APK
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
